@@ -8,17 +8,26 @@
  * turn, or the answers that resume an interrupted run), decodes it, and
  * starts the streams that answer it; `renderableEvents` reduces what they
  * carry. Keeping an interrupted run until its buttons are answered is
- * this file's job, below.
+ * this file's job, below: it keeps each one in S3, so that the answers can
+ * resume it wherever they arrive.
  *
  * This example is a standalone deployable; Welt drives it only through
  * the JSON wire contract, which @welt-io/mastra adapts in both directions.
  */
 
 import { createAmazonBedrock } from "@ai-sdk/amazon-bedrock";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  NoSuchKey,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import { Agent } from "@mastra/core/agent";
 import { Mastra } from "@mastra/core/mastra";
 import { createTool } from "@mastra/core/tools";
+import type { WorkflowRunState } from "@mastra/core/workflows";
 import type { ToolResultContent } from "@welt-io/mastra";
 import { interruptReason, renderableEvents, startReply } from "@welt-io/mastra";
 import { BedrockAgentCoreApp } from "bedrock-agentcore/runtime";
@@ -160,9 +169,10 @@ const sampleDraftReport = createTool({
       // Drafting belongs in this branch alone: Mastra re-executes the tool
       // from its start on resume, and a redraft (timestamped here to make
       // that visible) would publish something other than what the human
-      // approved. The draft outlives the pause in the map: the suspend payload
-      // does come back on resume, but it is the reason Welt reads, whose keys
-      // leave no room for the draft apart from the question's own text.
+      // approved. The draft outlives the pause in the map, and is held with
+      // the run: the suspend payload does come back on resume, but it is the
+      // reason Welt reads, whose keys leave no room for the draft apart from
+      // the question's own text.
       const draft =
         `# ${input.topic}\n\nEverything about ${input.topic} is going well.\n\n` +
         `_Drafted at ${new Date().toISOString()}._\n`;
@@ -184,7 +194,7 @@ const sampleDraftReport = createTool({
     // other than what they saw.
     const draft = drafts.get(toolCallId);
     if (draft === undefined) {
-      throw new Error("The approved draft is gone; it lives in this process.");
+      throw new Error("The approved draft is gone; it is held with the run.");
     }
     drafts.delete(toolCallId);
     if (answer === "Publish") {
@@ -247,39 +257,147 @@ const mastra = new Mastra({
 });
 const agent = mastra.getAgent("weltExample");
 
-// The ids of the runs that stopped for approval, under the ids of the
-// tool calls they stopped on — Welt sends those back when the buttons are
-// answered. The run itself lives on the `Mastra` instance above; this map
-// only remembers which one to resume. An entry lives as long as this
-// process: AgentCore Runtime gives each session its own microVM, so a
-// resume that arrives after it was recycled finds nothing and throws,
-// which Welt renders as its resume-failure notice.
-const interrupted = new Map<string, string>();
+// The runs that stopped for approval, held in S3 under the ids of the tool
+// calls they stopped on — Welt sends those back when the buttons are
+// answered, and the request that carries them may reach another process or
+// machine than the one that stopped. A run lives in the workflows store of
+// the `Mastra` instance above, in this process's memory, as the snapshots of
+// the workflows that make up the agent's loop, all under the run's id;
+// holding it copies them out of that store, and resuming it copies them
+// back in.
+const bucket = process.env.SESSION_BUCKET;
+if (!bucket) {
+  throw new Error(
+    "SESSION_BUCKET must name the bucket that holds interrupted runs.",
+  );
+}
+// The bucket may be in another region than the agent; follow S3 there.
+const s3 = new S3Client({ followRegionRedirects: true });
+
+function heldKey(interruptId: string): string {
+  return `interrupted/${interruptId}.json`;
+}
+
+/** What one held object carries: the run, its drafts, and its stop's ids. */
+type Held = {
+  interruptIds: string[];
+  runId: string;
+  snapshots: { workflowName: string; snapshot: WorkflowRunState | string }[];
+  drafts: Record<string, string>;
+};
+
+async function workflows() {
+  const store = await mastra.getStorage()?.getStore("workflows");
+  if (store === undefined) {
+    throw new Error("The Mastra instance keeps its runs in a workflows store.");
+  }
+  return store;
+}
+
+/** The snapshots the workflows store keeps under one run id. */
+async function runsOf(runId: string) {
+  const { runs } = await (await workflows()).listWorkflowRuns();
+  return runs.filter((run) => run.runId === runId);
+}
 
 /**
- * Take the run the answered questions belong to, and let the whole stop
- * go from the map.
+ * Keep a stopped run until its questions are answered.
+ *
+ * Every id of the stop gets the same object, since the answers name any of
+ * them. The drafts the stop's tool calls wrote go with it, and leave this
+ * process's map.
+ */
+async function hold(runId: string, interruptIds: string[]): Promise<void> {
+  const held: Held = {
+    interruptIds,
+    runId,
+    snapshots: (await runsOf(runId)).map(({ workflowName, snapshot }) => ({
+      workflowName,
+      snapshot,
+    })),
+    drafts: Object.fromEntries(
+      interruptIds.flatMap((id) => {
+        const draft = drafts.get(id);
+        drafts.delete(id);
+        return draft === undefined ? [] : [[id, draft]];
+      }),
+    ),
+  };
+  const body = JSON.stringify(held);
+  await Promise.all(
+    interruptIds.map((id) =>
+      s3.send(
+        new PutObjectCommand({ Bucket: bucket, Key: heldKey(id), Body: body }),
+      ),
+    ),
+  );
+}
+
+/** Read the object held under a tool call id, if one is held. */
+async function heldBody(interruptId: string): Promise<string | undefined> {
+  try {
+    const held = await s3.send(
+      new GetObjectCommand({ Bucket: bucket, Key: heldKey(interruptId) }),
+    );
+    return await held.Body?.transformToString();
+  } catch (error) {
+    if (error instanceof NoSuchKey) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Put the held run the answered questions belong to back in the workflows
+ * store, and return its id.
  *
  * A stop's questions are answered together, so every id in one payload
- * names the same run; every entry holding that run leaves with it,
- * including any the payload did not answer.
- *
- * Throws when no answered id is held — a resume that arrives after the
- * process was recycled finds nothing.
+ * names the same run, and the whole stop is dropped from S3 here, before
+ * the resume runs. An answered id no longer held means the run was answered
+ * already or cleared, and there is nothing left to resume.
  */
-function resumed(answers: Record<string, unknown>): string {
-  const runId = Object.keys(answers)
-    .map((id) => interrupted.get(id))
-    .find((value) => value !== undefined);
-  if (runId === undefined) {
-    throw new Error("No interrupted run to resume in this session.");
-  }
-  for (const [id, value] of interrupted) {
-    if (value === runId) {
-      interrupted.delete(id);
+async function resumed(answers: Record<string, unknown>): Promise<string> {
+  for (const answeredId of Object.keys(answers)) {
+    const body = await heldBody(answeredId);
+    if (body === undefined) {
+      continue;
     }
+    const held: Held = JSON.parse(body);
+    const store = await workflows();
+    for (const { workflowName, snapshot } of held.snapshots) {
+      await store.persistWorkflowSnapshot({
+        workflowName,
+        runId: held.runId,
+        snapshot:
+          typeof snapshot === "string"
+            ? (JSON.parse(snapshot) as WorkflowRunState)
+            : snapshot,
+      });
+    }
+    for (const [id, draft] of Object.entries(held.drafts)) {
+      drafts.set(id, draft);
+    }
+    await Promise.all(
+      held.interruptIds.map((id) =>
+        s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: heldKey(id) })),
+      ),
+    );
+    return held.runId;
   }
-  return runId;
+  throw new Error("No interrupted run to resume in this session.");
+}
+
+/**
+ * Let a request's run go from the workflows store once the request is done
+ * with it: a stopped run is held in S3 by then, and a finished one needs
+ * nothing more. A process serves many requests, and the store is its memory.
+ */
+async function release(runId: string): Promise<void> {
+  const store = await workflows();
+  for (const { workflowName } of await runsOf(runId)) {
+    await store.deleteWorkflowRunById({ runId, workflowName });
+  }
 }
 
 const app = new BedrockAgentCoreApp({
@@ -289,27 +407,51 @@ const app = new BedrockAgentCoreApp({
         interrupt_responses?: Record<string, unknown>;
       };
       const answers = envelope.interrupt_responses;
-      const runId = answers === undefined ? undefined : resumed(answers);
+      const runId = answers === undefined ? undefined : await resumed(answers);
 
       // A resume is one stream per answer; a conversation turn is one.
-      for await (const stream of startReply(agent, payload, {
-        ...(runId === undefined ? {} : { runId }),
-      })) {
-        for await (const event of renderableEvents(stream.fullStream, {
-          filesFrom: FILES_FROM,
+      const interruptIds: string[] = [];
+      let streamRunId: string | undefined;
+      try {
+        for await (const stream of startReply(agent, payload, {
+          ...(runId === undefined ? {} : { runId }),
         })) {
-          if ("interrupt" in event) {
-            // The run stopped here, and its id is what resumes it when
-            // the buttons come back.
-            interrupted.set(event.interrupt.id, stream.runId);
+          streamRunId = stream.runId;
+          for await (const event of renderableEvents(stream.fullStream, {
+            filesFrom: FILES_FROM,
+          })) {
+            if ("interrupt" in event) {
+              interruptIds.push(event.interrupt.id);
+            }
+            // The AgentCore Runtime SDK puts a yielded object's `data`
+            // field on the SSE `data:` line.
+            yield { data: event };
           }
-          // The AgentCore Runtime SDK puts a yielded object's `data`
-          // field on the SSE `data:` line.
-          yield { data: event };
+        }
+        if (streamRunId !== undefined && interruptIds.length > 0) {
+          // The run stopped, and it is what answers these questions when
+          // the buttons come back.
+          await hold(streamRunId, interruptIds);
+        }
+      } finally {
+        const done = streamRunId ?? runId;
+        if (done !== undefined) {
+          await release(done);
         }
       }
     },
   },
 });
 
-app.run();
+// Lambda Web Functions name the address to serve on, as host:port; AgentCore
+// Runtime, and a local run, take the SDK's default of port 8080.
+const lambdaEndpoint = process.env.AWS_LAMBDA_HTTP_ENDPOINT;
+if (lambdaEndpoint) {
+  const colon = lambdaEndpoint.lastIndexOf(":");
+  app.run({
+    host: lambdaEndpoint.slice(0, colon),
+    port: Number(lambdaEndpoint.slice(colon + 1)),
+  });
+} else {
+  app.run();
+}
