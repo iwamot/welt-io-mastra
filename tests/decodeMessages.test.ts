@@ -50,7 +50,7 @@ test("preserves message contents, roles, and order in AI SDK parts", () => {
       const expected: Decoded[] = [];
       for (let i = 0; i < selected.length; i += width) {
         const group = selected.slice(i, i + width),
-          text = "reply " + i;
+          text = `reply ${i}`;
         messages.push(
           { role: "user", content: group.map(([wire]) => wire) },
           { role: "assistant", content: [{ text }, { text: "there" }] },

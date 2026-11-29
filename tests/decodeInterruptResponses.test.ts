@@ -20,7 +20,7 @@ test("preserves every answer's id, JSON value, and payload order", () => {
     for (const source of ["option", "input"] as const) {
       const responses: Record<string, InterruptAnswer> = Object.fromEntries(
         chosen.map((value, i) => [
-          "interrupt-" + (chosen.length - i),
+          `interrupt-${chosen.length - i}`,
           { value, source: typeof value === "string" ? source : "option" },
         ]),
       );
@@ -28,7 +28,7 @@ test("preserves every answer's id, JSON value, and payload order", () => {
       assert.deepEqual(
         decodeInterruptResponses(responses),
         chosen.map((value, i) => ({
-          toolCallId: "interrupt-" + (chosen.length - i),
+          toolCallId: `interrupt-${chosen.length - i}`,
           answer: value,
         })),
       );
