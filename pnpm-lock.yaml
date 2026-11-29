@@ -26,6 +26,9 @@ importers:
       '@ai-sdk/amazon-bedrock':
         specifier: 5.0.149
         version: 5.0.149(zod@4.6.7)
+      '@aws-sdk/client-s3':
+        specifier: 3.1179.0
+        version: 3.1179.0
       '@aws-sdk/credential-providers':
         specifier: 3.1178.0
         version: 3.1178.0
@@ -37,7 +40,7 @@ importers:
         version: link:../..
       bedrock-agentcore:
         specifier: 0.5.0
-        version: 0.5.0(@a2a-js/sdk@1.0.1)
+        version: 0.5.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -146,12 +149,20 @@ packages:
   '@aws-crypto/util@5.2.0':
     resolution: {integrity: sha512-4RkU9EsI6ZpBve5fseQlGNUWKMa1RLPQ1dnjnQoe07ldfIzcsGb5hC5W0Dm7u423KWzawlrpbjXBrXCEv9zazQ==}
 
+  '@aws-sdk/checksums@3.1002.7':
+    resolution: {integrity: sha512-J2L1/AdkQOyAEt440r+U4vdh3UcyDk+ybwGd0hWLTNCbS+t2TykGcp3/tNK2H8zHjIzsrsF2B/5YiGCt5tl5yA==}
+    engines: {node: '>=20.0.0'}
+
   '@aws-sdk/client-bedrock-agentcore-control@3.1156.0':
     resolution: {integrity: sha512-GcrRWBlN77ov71e70H77PqcLPhTbjv2x1SD7/YSZgX0w8kUSnkjme6NwyXMmBX90m4yVxKcoJBEM67BG7Ur9rA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-bedrock-agentcore@3.1156.0':
     resolution: {integrity: sha512-EIV6HrEeZGSA39y5P/S/R5FqIP3nq8H5i0JLtvZy9+jUKiMKL7wHbKuGthsqgnFGfGBvnkcU75qo+JoBir1AhQ==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-s3@3.1179.0':
+    resolution: {integrity: sha512-xuau+xfDwAuMntQh26IZSf+L2hcgYeuSMRKACCENR3GNGSx+/dyy7AA/7N3lxNgu646XroAXt5hxyPGqTrjelw==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.981.2':
@@ -204,6 +215,10 @@ packages:
   '@aws-sdk/is-array-buffer@3.310.0':
     resolution: {integrity: sha512-urnbcCR+h9NWUnmOtet/s4ghvzsidFmspfhYaHAmSRdy9yDjdjBJMFjjsn85A1ODUktztm+cVncXjQ38WCMjMQ==}
     engines: {node: '>=14.0.0'}
+
+  '@aws-sdk/middleware-sdk-s3@3.972.92':
+    resolution: {integrity: sha512-HNN7mJUSPXxXpbyPwp3wx0dtIJSbUF3iHuoHVNHObMCN2/txIpg9JsJ/V2vroPGXSSqNImEaZkDfGJFqffSX6g==}
+    engines: {node: '>=20.0.0'}
 
   '@aws-sdk/nested-clients@3.998.5':
     resolution: {integrity: sha512-9w5mkwVLOuGqlJkPR1uhod6ZP+TOtaxrKtvK2pY9G/+FEx0e8wYRLIDeg30dYQjFDx27jHGSzEA+OaMqxeyTPg==}
@@ -1359,6 +1374,14 @@ snapshots:
       '@smithy/util-utf8': 2.3.0
       tslib: 2.8.1
 
+  '@aws-sdk/checksums@3.1002.7':
+    dependencies:
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
+      tslib: 2.8.1
+
   '@aws-sdk/client-bedrock-agentcore-control@3.1156.0':
     dependencies:
       '@aws-sdk/core': 3.981.2
@@ -1374,6 +1397,20 @@ snapshots:
     dependencies:
       '@aws-sdk/core': 3.981.2
       '@aws-sdk/credential-provider-node': 3.972.99
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.20.0
+      tslib: 2.8.1
+
+  '@aws-sdk/client-s3@3.1179.0':
+    dependencies:
+      '@aws-sdk/checksums': 3.1002.7
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/credential-provider-node': 3.972.99
+      '@aws-sdk/middleware-sdk-s3': 3.972.92
+      '@aws-sdk/signature-v4-multi-region': 3.996.52
       '@aws-sdk/types': 3.975.1
       '@smithy/core': 3.41.1
       '@smithy/fetch-http-handler': 5.8.1
@@ -1514,6 +1551,15 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
+  '@aws-sdk/middleware-sdk-s3@3.972.92':
+    dependencies:
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/signature-v4-multi-region': 3.996.52
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
+      tslib: 2.8.1
+
   '@aws-sdk/nested-clients@3.998.5':
     dependencies:
       '@aws-sdk/core': 3.981.2
@@ -1611,7 +1657,7 @@ snapshots:
   '@fastify/ajv-compiler@4.0.7':
     dependencies:
       ajv: 8.20.0
-      ajv-formats: 3.0.1
+      ajv-formats: 3.0.1(ajv@8.20.0)
       fast-uri: 4.2.3
 
   '@fastify/deepmerge@3.2.4': {}
@@ -1917,7 +1963,7 @@ snapshots:
 
   abstract-logging@2.0.1: {}
 
-  ajv-formats@3.0.1:
+  ajv-formats@3.0.1(ajv@8.20.0):
     dependencies:
       ajv: 8.20.0
 
@@ -1939,7 +1985,7 @@ snapshots:
 
   bail@2.0.2: {}
 
-  bedrock-agentcore@0.5.0(@a2a-js/sdk@1.0.1):
+  bedrock-agentcore@0.5.0:
     dependencies:
       '@aws-crypto/sha256-js': 5.2.0
       '@aws-sdk/client-bedrock-agentcore': 3.1156.0
@@ -1959,8 +2005,6 @@ snapshots:
       fastify: 5.12.7
       ws: 8.23.0
       zod: 4.6.7
-    optionalDependencies:
-      '@a2a-js/sdk': 1.0.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -2052,7 +2096,7 @@ snapshots:
     dependencies:
       '@fastify/merge-json-schemas': 0.2.2
       ajv: 8.20.0
-      ajv-formats: 3.0.1
+      ajv-formats: 3.0.1(ajv@8.20.0)
       fast-uri: 4.2.3
       json-schema-ref-resolver: 3.0.1
       rfdc: 1.4.1
