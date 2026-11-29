@@ -9,13 +9,13 @@ importers:
   .:
     dependencies:
       pnpm-override-prune:
-        specifier: 1.0.5
-        version: 1.0.5
+        specifier: 1.1.0
+        version: 1.1.0
 
 packages:
 
-  pnpm-override-prune@1.0.5:
-    resolution: {integrity: sha512-G1B3oNauASwKTYwvaKGctfhLdV4cvPC/1tM9q8a8SRFGIx64aal5QeBMh3uktmQZy68zU1J4R4rgGa0RBJzYKQ==}
+  pnpm-override-prune@1.1.0:
+    resolution: {integrity: sha512-nzMvLvEM19pmujexkCjJUck8MejFap0ifeQJ2cQo87sqf9qDIDq8mR2Ixy8n445TDPkIXk5r8EI0ez60sFkldw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -31,7 +31,7 @@ packages:
 
 snapshots:
 
-  pnpm-override-prune@1.0.5:
+  pnpm-override-prune@1.1.0:
     dependencies:
       semver: 7.8.6
       yaml: 2.9.1
