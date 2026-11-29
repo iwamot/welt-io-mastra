@@ -24,8 +24,8 @@ importers:
   examples/agent:
     dependencies:
       '@ai-sdk/amazon-bedrock':
-        specifier: 5.0.149
-        version: 5.0.149(zod@4.6.7)
+        specifier: 5.0.150
+        version: 5.0.150(zod@4.6.7)
       '@aws-sdk/client-s3':
         specifier: 3.1179.0
         version: 3.1179.0
@@ -40,7 +40,7 @@ importers:
         version: link:../..
       bedrock-agentcore:
         specifier: 0.5.0
-        version: 0.5.0
+        version: 0.5.0(@a2a-js/sdk@1.0.1)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -84,14 +84,14 @@ packages:
       express:
         optional: true
 
-  '@ai-sdk/amazon-bedrock@5.0.149':
-    resolution: {integrity: sha512-fQ1wpIcQIn0j5PXIiCDWeYDEM99SBGoj6ALNBcFzoVrTlokO+HRacxP98u8Xyq7faVzYvmPCFgdQU49n4oClYQ==}
+  '@ai-sdk/amazon-bedrock@5.0.150':
+    resolution: {integrity: sha512-ZtF8BnFjAcy/tWklXIidoUTpn7d3clYSlfZmM5dcLUGfyfRuoAE0SaYQmcPFSS37Tm8wodpxkzMfSCBuFLVdoQ==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/anthropic@4.0.110':
-    resolution: {integrity: sha512-X/8CcIsz5WeUBGXOztjuV2qgz5MVBJ438X7Rf8r3GQUWfd9tKdJcoroPLyzKa3fZUv5OpovPAzIlamsGrZuZiQ==}
+  '@ai-sdk/anthropic@4.0.111':
+    resolution: {integrity: sha512-Y6lN45sqrbtGmETkFwf5vVknaJ860vS5UvHrPsWhKFfJt75xzDE954O8LaWXjjVvXtYJaPbwJJzoVFamXrfF8Q==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -1287,9 +1287,9 @@ snapshots:
       jose: 6.2.13
       uuid: 11.1.1
 
-  '@ai-sdk/amazon-bedrock@5.0.149(zod@4.6.7)':
+  '@ai-sdk/amazon-bedrock@5.0.150(zod@4.6.7)':
     dependencies:
-      '@ai-sdk/anthropic': 4.0.110(zod@4.6.7)
+      '@ai-sdk/anthropic': 4.0.111(zod@4.6.7)
       '@ai-sdk/openai': 4.0.125(zod@4.6.7)
       '@ai-sdk/provider': 4.0.39
       '@ai-sdk/provider-utils': 5.0.85(zod@4.6.7)
@@ -1298,7 +1298,7 @@ snapshots:
       aws4fetch: 1.0.20
       zod: 4.6.7
 
-  '@ai-sdk/anthropic@4.0.110(zod@4.6.7)':
+  '@ai-sdk/anthropic@4.0.111(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
       '@ai-sdk/provider-utils': 5.0.85(zod@4.6.7)
@@ -1657,7 +1657,7 @@ snapshots:
   '@fastify/ajv-compiler@4.0.7':
     dependencies:
       ajv: 8.20.0
-      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-formats: 3.0.1
       fast-uri: 4.2.3
 
   '@fastify/deepmerge@3.2.4': {}
@@ -1963,7 +1963,7 @@ snapshots:
 
   abstract-logging@2.0.1: {}
 
-  ajv-formats@3.0.1(ajv@8.20.0):
+  ajv-formats@3.0.1:
     dependencies:
       ajv: 8.20.0
 
@@ -1985,7 +1985,7 @@ snapshots:
 
   bail@2.0.2: {}
 
-  bedrock-agentcore@0.5.0:
+  bedrock-agentcore@0.5.0(@a2a-js/sdk@1.0.1):
     dependencies:
       '@aws-crypto/sha256-js': 5.2.0
       '@aws-sdk/client-bedrock-agentcore': 3.1156.0
@@ -2005,6 +2005,8 @@ snapshots:
       fastify: 5.12.7
       ws: 8.23.0
       zod: 4.6.7
+    optionalDependencies:
+      '@a2a-js/sdk': 1.0.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -2096,7 +2098,7 @@ snapshots:
     dependencies:
       '@fastify/merge-json-schemas': 0.2.2
       ajv: 8.20.0
-      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-formats: 3.0.1
       fast-uri: 4.2.3
       json-schema-ref-resolver: 3.0.1
       rfdc: 1.4.1
