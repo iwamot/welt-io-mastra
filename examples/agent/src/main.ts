@@ -227,6 +227,16 @@ const FILES_FROM = ["create_sample_file", "sample_draft_report"];
 // The agent lives on a Mastra instance and is driven through it, because
 // that instance is what holds an interrupted run: an Agent streamed on its
 // own keeps no suspended run for `resumeStream` to find.
+// What the model is told about the thread it replies in. Welt puts each
+// person's name in front of their message, and a model told nothing about
+// it may start its own reply with a name too.
+const SYSTEM_PROMPT = [
+  "You are an assistant taking part in a Slack thread, where several people may write.",
+  'Each person\'s message in the conversation starts with their name, like "@name: ", so that you can tell who said what. Your own replies are already posted under your name, so begin each reply with its content.',
+  "Your replies are shown in Slack as Markdown, so headings, lists, tables, and code blocks all display as written.",
+  "Files reach the thread under the names their tools state, so refer to a file by the name its tool gave it: that is the name people see in the thread.",
+].join("\n\n");
+
 const mastra = new Mastra({
   agents: {
     weltExample: new Agent({
@@ -234,16 +244,13 @@ const mastra = new Mastra({
       name: "Welt example agent",
       description:
         "A sample agent that replies in a Slack thread through Welt.",
-      // A document's name is the model's handle on it, not the filename a
-      // human reads — and here the two differ: Mastra drops the filename
-      // from tool result content, so the Bedrock provider falls back to
-      // naming the document it builds (`document-1`) while Welt uploads
-      // under the name the tool gave. Left unsaid, the model announces the
-      // name the user cannot see.
-      instructions:
-        "You are a helpful assistant replying in a Slack thread. Keep replies" +
-        " concise. Files reach the thread under the names their tools state;" +
-        " never refer to a file by the name it carries as a document.",
+      // The last paragraph: a document's name is the model's handle on it,
+      // not the filename a human reads — and here the two differ: Mastra
+      // drops the filename from tool result content, so the Bedrock provider
+      // falls back to naming the document it builds (`document-1`) while
+      // Welt uploads under the name the tool gave. Left unsaid, the model
+      // announces the name the user cannot see.
+      instructions: SYSTEM_PROMPT,
       model,
       // The record keys are the tool names the model and the thread see.
       tools: {
