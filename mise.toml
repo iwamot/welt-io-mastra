@@ -11,7 +11,7 @@ locked = true
 
 [tools]
 biome = "2.6.9"
-node = "26.13.1"
+node = "26.14.0"
 "aqua:aubepkg/aube" = "2.11.1"
 
 [tools."npm:pnpm-override-prune"]
