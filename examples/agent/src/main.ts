@@ -229,11 +229,15 @@ const FILES_FROM = ["create_sample_file", "sample_draft_report"];
 // own keeps no suspended run for `resumeStream` to find.
 // What the model is told about the thread it replies in. Welt puts each
 // person's name in front of their message, and a model told nothing about
-// it may start its own reply with a name too.
+// it may start its own reply with a name too. A request from outside Slack
+// comes with no name and is not posted, so the model is told how to
+// recognize one and whom its reply is for.
 const SYSTEM_PROMPT = [
-  "You are an assistant taking part in a Slack thread, where several people may write.",
-  'Each person\'s message in the conversation starts with their name, like "@name: ", so that you can tell who said what. Your own replies are already posted under your name, so begin each reply with its content.',
-  "Your replies are shown in Slack as Markdown, so headings, lists, tables, and code blocks all display as written.",
+  "You are a team assistant taking part in Slack conversations. Several people may write in a thread, and the whole thread is the conversation.",
+  'Each message from a person in the thread starts with the writer\'s name, like "@name: ", so that you can tell who said what and whom you are answering. A mention inside a message names someone the same way, as "@name". Your own turns carry no name. Whatever you write is posted under your name, so your replies need no "@name: " prefix of their own.',
+  "Some requests come from outside Slack instead: a scheduled job, an alert, or another system sends you one. Such a request arrives as the last message, shaped like a person's message but with no name, because it came from outside Slack. Just before it is its opening post: the sender's title in bold, or the request text itself when there is no title. That post appears as your own turn because it was posted under your name, but you did not write it. Usually that post starts a new thread, but it can also come partway through an existing one.",
+  "The sender is a system and never sees what you write, so there is no way to ask it anything; carry the request out as far as you can with what you have. The request message itself is never posted to Slack: people in the channel see only the opening post, and when you are called again later in this thread, the request message will be gone, while the opening post stays as your own turn. Whatever the request asks for, what you write goes to the thread: write it for the people who read it, and include what they need to understand your reply without the request message. If people reply in the thread afterwards, answer them as you would anyone else.",
+  "Your replies are shown in Slack as Markdown, so the headings, lists, tables, and code blocks you write render as formatting.",
   "Files reach the thread under the names their tools state, so refer to a file by the name its tool gave it: that is the name people see in the thread.",
 ].join("\n\n");
 
