@@ -49,8 +49,8 @@ importers:
         specifier: 1.86.0
         version: 1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
       '@mastra/dynamodb':
-        specifier: 1.5.3
-        version: 1.5.3(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))
+        specifier: 1.5.4
+        version: 1.5.4(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -81,7 +81,7 @@ importers:
         version: link:../..
       bedrock-agentcore:
         specifier: 0.6.0
-        version: 0.6.0
+        version: 0.6.0(@a2a-js/sdk@1.0.1(@bufbuild/protobuf@2.17.0))
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -461,8 +461,8 @@ packages:
       '@json-render/chat':
         optional: true
 
-  '@mastra/dynamodb@1.5.3':
-    resolution: {integrity: sha512-0evb270y+v+ATACNbr3CtxUqT0I0Sxe2KxKC4pXnGyo6OKh4ZCxWdqi/r1XXNR+JDc2csXP/OtjO7rNUOPcBuw==}
+  '@mastra/dynamodb@1.5.4':
+    resolution: {integrity: sha512-nIQnoRMgQ8zon9Dk/jSE3QPqQ33TvjwIxt1GclHntQU050Q94NdikZNBGZOzhLqRD2a8rHMhljttTf7N0EjlLg==}
     engines: {node: '>=22.13.0'}
     peerDependencies:
       '@mastra/core': '>=1.76.0-0 <2.0.0-0'
@@ -1909,7 +1909,7 @@ snapshots:
   '@fastify/ajv-compiler@4.0.7':
     dependencies:
       ajv: 8.20.0
-      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-formats: 3.0.1
       fast-uri: 4.2.3
 
   '@fastify/deepmerge@3.2.4': {}
@@ -2041,7 +2041,7 @@ snapshots:
       - zod-openapi
       - zod-to-json-schema
 
-  '@mastra/dynamodb@1.5.3(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))':
+  '@mastra/dynamodb@1.5.4(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))':
     dependencies:
       '@aws-sdk/client-dynamodb': 3.1183.0
       '@aws-sdk/lib-dynamodb': 3.1183.0(@aws-sdk/client-dynamodb@3.1183.0)
@@ -2256,7 +2256,7 @@ snapshots:
 
   abstract-logging@2.0.1: {}
 
-  ajv-formats@3.0.1(ajv@8.20.0):
+  ajv-formats@3.0.1:
     dependencies:
       ajv: 8.20.0
 
@@ -2278,7 +2278,7 @@ snapshots:
 
   bail@2.0.2: {}
 
-  bedrock-agentcore@0.6.0:
+  bedrock-agentcore@0.6.0(@a2a-js/sdk@1.0.1(@bufbuild/protobuf@2.17.0)):
     dependencies:
       '@aws-crypto/sha256-js': 5.2.0
       '@aws-sdk/client-bedrock-agentcore': 3.1156.0
@@ -2298,6 +2298,8 @@ snapshots:
       fastify: 5.12.7
       ws: 8.23.0
       zod: 4.6.7
+    optionalDependencies:
+      '@a2a-js/sdk': 1.0.1(@bufbuild/protobuf@2.17.0)
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -2403,7 +2405,7 @@ snapshots:
     dependencies:
       '@fastify/merge-json-schemas': 0.2.2
       ajv: 8.20.0
-      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-formats: 3.0.1
       fast-uri: 4.2.3
       json-schema-ref-resolver: 3.0.1
       rfdc: 1.4.1
