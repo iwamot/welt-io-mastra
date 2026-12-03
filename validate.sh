@@ -8,7 +8,8 @@ mise install
 
 # TypeScript
 aube install --frozen-lockfile
-mise run licenses node
+# @bufbuild/protobuf (via @ag-ui/encoder in the AG-UI example): both permissive.
+mise run licenses node '(Apache-2.0 AND BSD-3-Clause)'
 aube audit --fix update --ignore-unfixable
 aube run prune
 aube run check:write
