@@ -9,6 +9,7 @@ minimumReleaseAge: 1440  # 1 day
 minimumReleaseAgeStrict: true
 
 packages:
+  - examples/ag-ui
   - examples/agent
 
 # Overrides live here (not package.json "overrides") because both toolchains

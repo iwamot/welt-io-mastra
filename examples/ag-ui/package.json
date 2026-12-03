@@ -1,0 +1,27 @@
+{
+  "name": "welt-io-mastra-example-ag-ui",
+  "private": true,
+  "description": "A small agent that speaks AG-UI, built on Mastra, for Welt to drive without an adapter.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ag-ui/client": "1.0.5",
+    "@ag-ui/core": "1.0.5",
+    "@ag-ui/encoder": "1.0.5",
+    "@ag-ui/mastra": "2.1.0",
+    "@ai-sdk/amazon-bedrock": "5.0.152",
+    "@aws-sdk/credential-providers": "3.1183.0",
+    "@mastra/client-js": "1.62.0",
+    "@mastra/core": "1.86.0",
+    "@mastra/dynamodb": "1.5.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  }
+}
