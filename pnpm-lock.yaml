@@ -13,8 +13,8 @@ importers:
   .:
     devDependencies:
       '@mastra/core':
-        specifier: 1.86.0
-        version: 1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
+        specifier: 1.87.0
+        version: 1.87.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -35,7 +35,7 @@ importers:
         version: 1.0.5(zod@4.6.7)
       '@ag-ui/mastra':
         specifier: 2.1.0
-        version: 2.1.0(@ag-ui/client@1.0.5(zod@4.6.7))(@ag-ui/core@1.0.5(zod@4.6.7))(@mastra/client-js@1.63.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))
+        version: 2.1.0(@ag-ui/client@1.0.5(zod@4.6.7))(@ag-ui/core@1.0.5(zod@4.6.7))(@mastra/client-js@1.63.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))(@mastra/core@1.87.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))
       '@ai-sdk/amazon-bedrock':
         specifier: 5.0.152
         version: 5.0.152(zod@4.6.7)
@@ -46,11 +46,11 @@ importers:
         specifier: 1.63.0
         version: 1.63.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
       '@mastra/core':
-        specifier: 1.86.0
-        version: 1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
+        specifier: 1.87.0
+        version: 1.87.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
       '@mastra/dynamodb':
         specifier: 1.5.4
-        version: 1.5.4(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))
+        version: 1.5.4(@mastra/core@1.87.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -74,8 +74,8 @@ importers:
         specifier: 3.1183.0
         version: 3.1183.0
       '@mastra/core':
-        specifier: 1.86.0
-        version: 1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
+        specifier: 1.87.0
+        version: 1.87.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
       '@welt-io/mastra':
         specifier: workspace:*
         version: link:../..
@@ -451,16 +451,6 @@ packages:
     peerDependencies:
       zod: ^3.25.0 || ^4.0.0
 
-  '@mastra/core@1.86.0':
-    resolution: {integrity: sha512-7e0Ave5r+5sUS0UfMjq7mtQ0FUVK6pkufYM+v7mNqdDrhiKL7YK+EZinexbZJajqQFRqZvbDJNixLqMK7tpuiQ==}
-    engines: {node: '>=22.13.0'}
-    peerDependencies:
-      '@json-render/chat': ^0.22.0
-      zod: ^3.25.0 || ^4.0.0
-    peerDependenciesMeta:
-      '@json-render/chat':
-        optional: true
-
   '@mastra/core@1.87.0':
     resolution: {integrity: sha512-r2Lrwyvsd/nXeXNY1MKrTadkw9Wqnl/HVdTABHSixxs3utw/bAzUOJCidqCd1lAAwNDvyqm+FA/KmGOqeHRkcw==}
     engines: {node: '>=22.13.0'}
@@ -476,12 +466,6 @@ packages:
     engines: {node: '>=22.13.0'}
     peerDependencies:
       '@mastra/core': '>=1.76.0-0 <2.0.0-0'
-
-  '@mastra/schema-compat@1.4.1':
-    resolution: {integrity: sha512-Wfr6N+7Z+GT6jGd/vrF5LzceKXDn/SkgMsySdt+RCeIDCY8c29t8ZFvHd4InBwvgWtcq7zMwFQxj4NzlRaRi9A==}
-    engines: {node: '>=22.13.0'}
-    peerDependencies:
-      zod: ^3.25.0 || ^4.0.0
 
   '@mastra/schema-compat@1.4.2':
     resolution: {integrity: sha512-rlT079lP4T0UJR7HzIaslN2essAsTCa3AsizN1ZU6bI6AKZ6Z5fJikMIrA1mx2z4H8GVpQFxv41Go5cd2AXAOQ==}
@@ -1488,13 +1472,13 @@ snapshots:
       '@ag-ui/proto': 1.0.5(zod@4.6.7)
       zod: 4.6.7
 
-  '@ag-ui/mastra@2.1.0(@ag-ui/client@1.0.5(zod@4.6.7))(@ag-ui/core@1.0.5(zod@4.6.7))(@mastra/client-js@1.63.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))':
+  '@ag-ui/mastra@2.1.0(@ag-ui/client@1.0.5(zod@4.6.7))(@ag-ui/core@1.0.5(zod@4.6.7))(@mastra/client-js@1.63.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))(@mastra/core@1.87.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))':
     dependencies:
       '@ag-ui/a2ui-toolkit': 0.0.5
       '@ag-ui/client': 1.0.5(zod@4.6.7)
       '@ag-ui/core': 1.0.5(zod@4.6.7)
       '@mastra/client-js': 1.63.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
-      '@mastra/core': 1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
+      '@mastra/core': 1.87.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
       fast-json-patch: 3.1.2
       rxjs: 7.8.1
       zod: 4.6.7
@@ -2004,59 +1988,6 @@ snapshots:
       - zod-openapi
       - zod-to-json-schema
 
-  '@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)':
-    dependencies:
-      '@a2a-js/sdk-v0_3': '@a2a-js/sdk@0.3.14(@bufbuild/protobuf@2.17.0)'
-      '@a2a-js/sdk-v1': '@a2a-js/sdk@1.0.1(@bufbuild/protobuf@2.17.0)'
-      '@ai-sdk/provider-utils-v6': '@ai-sdk/provider-utils@4.0.66(zod@4.6.7)'
-      '@ai-sdk/provider-utils-v7': '@ai-sdk/provider-utils@5.0.81(zod@4.6.7)'
-      '@ai-sdk/provider-v5': '@ai-sdk/provider@2.0.5'
-      '@ai-sdk/provider-v6': '@ai-sdk/provider@3.0.19'
-      '@ai-sdk/provider-v7': '@ai-sdk/provider@4.0.38'
-      '@isaacs/ttlcache': 2.1.5
-      '@lukeed/uuid': 2.0.1
-      '@mastra/schema-compat': 1.4.1(zod@4.6.7)
-      '@standard-schema/spec': 1.1.0
-      chat: 4.44.0(zod@4.6.7)
-      croner: 10.0.1
-      dotenv: 17.4.2
-      execa: 9.6.1
-      fastq: 1.20.3
-      hono: 4.13.18
-      hono-openapi: 1.5.0(hono@4.13.18)(zod@4.6.7)
-      ignore: 7.0.14
-      jpeg-js: 0.4.4
-      json-schema: 0.4.0
-      lru-cache: 11.5.3
-      p-map: 7.1.1
-      p-retry: 7.1.1
-      picomatch: 4.0.7
-      posthog-node: 5.57.1(rxjs@7.8.1)
-      re2js: 2.9.0
-      ws: 8.23.0
-      xxhash-wasm: 1.1.0
-      yaml: 2.9.1
-      zod: 4.6.7
-    transitivePeerDependencies:
-      - '@bufbuild/protobuf'
-      - '@grpc/grpc-js'
-      - '@opentelemetry/api'
-      - '@valibot/to-json-schema'
-      - ai
-      - arktype
-      - bufferutil
-      - effect
-      - express
-      - rxjs
-      - supports-color
-      - sury
-      - typebox
-      - utf-8-validate
-      - valibot
-      - workflow
-      - zod-openapi
-      - zod-to-json-schema
-
   '@mastra/core@1.87.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)':
     dependencies:
       '@a2a-js/sdk-v0_3': '@a2a-js/sdk@0.3.14(@bufbuild/protobuf@2.17.0)'
@@ -2110,18 +2041,12 @@ snapshots:
       - zod-openapi
       - zod-to-json-schema
 
-  '@mastra/dynamodb@1.5.4(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))':
+  '@mastra/dynamodb@1.5.4(@mastra/core@1.87.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7))':
     dependencies:
       '@aws-sdk/client-dynamodb': 3.1183.0
       '@aws-sdk/lib-dynamodb': 3.1183.0(@aws-sdk/client-dynamodb@3.1183.0)
-      '@mastra/core': 1.86.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
+      '@mastra/core': 1.87.0(@bufbuild/protobuf@2.17.0)(rxjs@7.8.1)(zod@4.6.7)
       electrodb: 3.9.3(@aws-sdk/client-dynamodb@3.1183.0)
-
-  '@mastra/schema-compat@1.4.1(zod@4.6.7)':
-    dependencies:
-      json-schema-to-zod: 2.8.1
-      zod: 4.6.7
-      zod-from-json-schema: 0.5.2
 
   '@mastra/schema-compat@1.4.2(zod@4.6.7)':
     dependencies:
