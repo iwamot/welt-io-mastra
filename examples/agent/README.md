@@ -13,7 +13,7 @@ The example agent for [Welt](https://github.com/iwamot/welt): the smallest compl
 
 ## Run Locally
 
-The agent runs on your machine as-is — [Welt's Quick Start](https://github.com/iwamot/welt#quick-start) starts here, before anything is deployed: the AgentCore SDK serves the same HTTP surface locally, on port 8080, that AgentCore Runtime serves in the cloud, and Welt's local mode invokes it there.
+The agent runs on your machine as-is — [Welt's Quick Start](https://github.com/iwamot/welt/tree/v0.12.0#quick-start) starts here, before anything is deployed: the AgentCore SDK serves the same HTTP surface locally, on port 8080, that AgentCore Runtime serves in the cloud, and Welt's local mode invokes it there.
 
 The agent keeps a run that stops for approval in an S3 bucket until its buttons are answered, so that the answer can resume it in whichever process receives it. [Create the session bucket](#create-the-session-bucket) first, then fetch the agent and run it with Node.js 24, which runs TypeScript directly, naming the bucket in `SESSION_BUCKET`:
 
@@ -186,7 +186,7 @@ aws iam delete-role --role-name welt-example-web
 
 - `current_time` — the minimal tool: plain text streaming, nothing else. Ask "what time is it?" to see tool use in the thread.
 - `create_sample_file` — writes a small CSV and returns it as a media part, which the model reads and Welt uploads to the thread as `sample.csv`. Mastra's `requireApproval` holds the call before it runs, so the thread gets **Approve** / **Reject** buttons first — the framework asking, where `sample_dangerous_action` below asks from inside the tool. Ask it for a sample file, then approve.
-- `sample_dangerous_action` — a pretend dangerous action (no side effects, no extra AWS permissions) that pauses for human approval: Welt renders the pause as **Approve** / **Cancel** buttons plus a free-text field in the Slack thread, and whichever answer comes first — a press, or typed text — resumes the run. Ask "deploy api-service v1.2.3 to prod", then press a button or type something like "not now". See [Welt's Interrupts doc](https://github.com/iwamot/welt/blob/main/docs/interrupts.md) for the round trip.
+- `sample_dangerous_action` — a pretend dangerous action (no side effects, no extra AWS permissions) that pauses for human approval: Welt renders the pause as **Approve** / **Cancel** buttons plus a free-text field in the Slack thread, and whichever answer comes first — a press, or typed text — resumes the run. Ask "deploy api-service v1.2.3 to prod", then press a button or type something like "not now". See [Welt's Interrupts doc](https://github.com/iwamot/welt/blob/v0.12.0/docs/interrupts.md) for the round trip.
 - `sample_draft_report` — drafts a small report, pauses to show it for approval, and on approval returns it as `report.md`. Drafting before the pause is the Mastra suspend pitfall: an interrupted tool re-executes from its start on resume, so the drafting sits in the first pass's branch and the draft waits out the pause in a map keyed on the tool call id, and is held in S3 with the run — the published file stays identical to the approved draft. A resume that cannot find the draft fails the tool rather than publish something the human never saw. Ask "draft a report about apples", then answer the buttons.
 
 The two that produce files are named in the entrypoint's `filesFrom` — that is what puts their files in the thread, and a tool left out of it would hand its files to the model alone. The agent's instructions carry one line about those files: Mastra drops the filename on the way to the model, so the model sees each one as a document named by the Bedrock provider, and it is told to call files by the names their tools state — the names Welt uploads them under.
@@ -199,4 +199,4 @@ The agent can also read files uploaded to Slack — disabled by default. To try 
 FILE_INPUT_MODALITIES=image,document
 ```
 
-These two are what Claude models accept; `video` needs a model that takes video input — see [Welt's Files doc](https://github.com/iwamot/welt/blob/main/docs/files.md).
+These two are what Claude models accept; `video` needs a model that takes video input — see [Welt's Files doc](https://github.com/iwamot/welt/blob/v0.12.0/docs/files.md).
