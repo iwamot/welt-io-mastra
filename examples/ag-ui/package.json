@@ -14,7 +14,7 @@
     "@ag-ui/encoder": "1.0.5",
     "@ag-ui/mastra": "2.1.0",
     "@ai-sdk/amazon-bedrock": "5.0.153",
-    "@aws-sdk/credential-providers": "3.1183.0",
+    "@aws-sdk/credential-providers": "3.1184.0",
     "@mastra/client-js": "1.63.0",
     "@mastra/core": "1.87.0",
     "@mastra/dynamodb": "1.5.4",
