@@ -4,6 +4,8 @@
 [![node](https://img.shields.io/node/v/%40welt-io%2Fmastra.svg)](https://www.npmjs.com/package/@welt-io/mastra)
 [![@mastra/core](https://img.shields.io/npm/dependency-version/%40welt-io%2Fmastra/peer/%40mastra%2Fcore.svg)](https://www.npmjs.com/package/@mastra/core)
 
+> **No longer maintained.** From v0.13.0, Welt speaks [AG-UI](https://docs.ag-ui.com) instead of this wire contract, so an agent whose framework has an AG-UI integration needs no adapter; [welt-samples](https://github.com/iwamot/welt-samples) has sample agents. This adapter works with Welt up to v0.12.
+
 The [Mastra](https://mastra.ai/) (TypeScript) adapter for [Welt](https://github.com/iwamot/welt)'s wire contract.
 
 ## Install
@@ -60,7 +62,7 @@ app.run();
 
 An agent with approval tools keeps the runs it needs to resume. A suspended run lives in the `Mastra` instance's workflows store; [`examples/agent`](examples/agent) copies a stopped run's snapshots out of that store into an S3 bucket, keyed on interrupt id, and copies them back in when the answers arrive, so that the answers can resume it in whichever process receives them.
 
-To see it in Slack, run the file (`node main.ts`). It serves on port 8080, where Welt's local mode reaches it, so follow [Welt's Quick Start](https://github.com/iwamot/welt#quick-start) with this file in place of the example agent. To deploy, follow the example's [AgentCore Runtime](examples/agent#deploy-to-agentcore-runtime) section with this file in place of the downloaded `main.ts`, then point Welt's `AGENT_ARN` at the runtime. On [Lambda Web Functions](examples/agent#deploy-to-aws-lambda-web-functions), the file also has to serve on the address the runtime names in `AWS_LAMBDA_HTTP_ENDPOINT`, as the example's does; point Welt's `AGENT_URL` at the Web Function.
+To see it in Slack, run the file (`node main.ts`). It serves on port 8080, where Welt's local mode reaches it, so follow [Welt's Quick Start](https://github.com/iwamot/welt/tree/v0.12.0#quick-start) with this file in place of the example agent. To deploy, follow the example's [AgentCore Runtime](examples/agent#deploy-to-agentcore-runtime) section with this file in place of the downloaded `main.ts`, then point Welt's `AGENT_ARN` at the runtime. On [Lambda Web Functions](examples/agent#deploy-to-aws-lambda-web-functions), the file also has to serve on the address the runtime names in `AWS_LAMBDA_HTTP_ENDPOINT`, as the example's does; point Welt's `AGENT_URL` at the Web Function.
 
 See [`examples/agent`](examples/agent) for the full version — the smallest complete agent built on this package (text streaming, tool use, file output, file input, and human-approval tools). The sections below cover the handler and the adapters it wires in.
 
@@ -80,7 +82,7 @@ Something misbehaving inside that range is worth an [issue](https://github.com/i
 
 ## API
 
-The wire between Welt and the agent is JSON, specified by [Welt's wire contract](https://github.com/iwamot/welt/blob/main/docs/wire.md) — plain Mastra values do not fit it in either direction. Two functions adapt the inbound payload, two the outbound stream. `startReply` wires the inbound pair into the streams of one reply (`interruptReason` serves the tools themselves); reach for the pieces directly when your handler needs a shape of its own — messages to edit before the run, an agent to stream some other way.
+The wire between Welt and the agent is JSON, specified by [Welt's wire contract](https://github.com/iwamot/welt/blob/v0.12.0/docs/wire.md) — plain Mastra values do not fit it in either direction. Two functions adapt the inbound payload, two the outbound stream. `startReply` wires the inbound pair into the streams of one reply (`interruptReason` serves the tools themselves); reach for the pieces directly when your handler needs a shape of its own — messages to edit before the run, an agent to stream some other way.
 
 ### Reply
 
@@ -126,7 +128,7 @@ Reduces the chunks of `Agent.stream()`'s (or `Agent.resumeStream()`'s) `fullStre
 |---|---|---|
 | Text deltas | `data` | The streamed reply |
 | Tool calls and results | `current_tool_use` / `tool_result` | "Using tool" indicators (tool output stays off the wire) |
-| File parts the model produces (audio included), or a tool named in `filesFrom` returns | `file` | An uploaded file ([size limits](https://github.com/iwamot/welt/blob/main/docs/wire.md#limits)) |
+| File parts the model produces (audio included), or a tool named in `filesFrom` returns | `file` | An uploaded file ([size limits](https://github.com/iwamot/welt/blob/v0.12.0/docs/wire.md#limits)) |
 | Failures | `error` | A reply failure notice |
 | Suspended tool calls | `interrupt` | Buttons and/or a text field |
 
@@ -164,7 +166,7 @@ Each event carries only what Welt reads — a `current_tool_use` is the name and
 
 #### `interruptReason(spec)`
 
-Builds the structured reason Welt renders as a message with the specified widgets — the approve and reject buttons Welt words and values itself (`approve`, `reject`), choice buttons of your own (`options`), a free-text field (`input`), or any combination. `approve` and `reject` answer with `true` and `false`, so a question whose decision is approval asks for them by name instead of inventing values; `{}` takes Welt's wording, and a `label` or `style` overrides it. An option's `value` is any JSON value, and the pressed button answers with it as it was declared. With no widget at all the message renders as itself and Welt's default buttons answer it. The specs are [the wire's own shapes](https://github.com/iwamot/welt/blob/main/docs/wire.md#interrupt), typed as `ReasonSpec` over `DecisionSpec`, `OptionSpec`, and `InputSpec`, and omitted fields keep Welt's defaults:
+Builds the structured reason Welt renders as a message with the specified widgets — the approve and reject buttons Welt words and values itself (`approve`, `reject`), choice buttons of your own (`options`), a free-text field (`input`), or any combination. `approve` and `reject` answer with `true` and `false`, so a question whose decision is approval asks for them by name instead of inventing values; `{}` takes Welt's wording, and a `label` or `style` overrides it. An option's `value` is any JSON value, and the pressed button answers with it as it was declared. With no widget at all the message renders as itself and Welt's default buttons answer it. The specs are [the wire's own shapes](https://github.com/iwamot/welt/blob/v0.12.0/docs/wire.md#interrupt), typed as `ReasonSpec` over `DecisionSpec`, `OptionSpec`, and `InputSpec`, and omitted fields keep Welt's defaults:
 
 ```ts
 await context.agent.suspend(
@@ -181,7 +183,7 @@ Building the reason through this helper is what makes a typo an error. A tool th
 
 ## Working with interrupts
 
-[Welt's Interrupts doc](https://github.com/iwamot/welt/blob/main/docs/interrupts.md) covers the Slack side: how each reason renders, who can answer, multiple questions, and expiry. On the Mastra side:
+[Welt's Interrupts doc](https://github.com/iwamot/welt/blob/v0.12.0/docs/interrupts.md) covers the Slack side: how each reason renders, who can answer, multiple questions, and expiry. On the Mastra side:
 
 - **Register the agent on a `Mastra` instance** and drive it through `mastra.getAgent(...)`. That instance is what holds the suspended run, so an agent built and streamed on its own has nothing for `resumeStream` to find.
 - **Code before `suspend` runs again on resume.** Mastra re-executes the tool from its start, and the resumed pass gets the human's answer but not the suspend payload it was answering. So work that must not run twice — side effects, or work that must match what the human approved — belongs in the `resumeData === undefined` branch, and whatever the second pass needs from it has to outlive the pause. A map keyed on `context.agent.toolCallId`, the same id on both passes, is enough: it lives in the same process as the suspended run it pairs with. The [example agent](examples/agent)'s `sample_draft_report` shows the pattern.
